@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Village Prototype</title>
+<style>
+:root{--bg:#f2f8f1;--ink:#14231a;--muted:#46604f;--brand:#1b5e3b;--brand2:#2f8f5b;--brand3:#145232;--soft:#e1f0e4;--card:#fff;--line:#c9dfce;--ok:#1d6b3a;--shadow:0 2px 10px rgba(20,60,35,.08)}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 8% 0,#dff0e2 0,transparent 38%),radial-gradient(circle at 100% 18%,#e6f4e8 0,transparent 34%);background-attachment:fixed;color:var(--ink)}
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#12482b 0%,#1b5e3b 55%,#2f8f5b 100%);color:#fff;padding:16px 20px 22px}
+header .brand{position:relative;z-index:1;display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto}
+header .logo{width:56px;height:56px;flex:none}
+header h1{margin:0;font-size:1.9rem;letter-spacing:.3px}
+header p{margin:2px 0 0;font-size:1rem;opacity:.95}
+header .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:46px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;background:#e1f0e4;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:inherit;font-weight:600;padding:12px 18px;border:2px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;cursor:pointer;min-height:48px;transition:transform .15s,box-shadow .15s,background .15s}
+nav button:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(20,60,35,.18)}
+nav button span{margin-right:6px}
+nav button[aria-current="page"]{background:var(--brand);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:20px}
+h2{margin-top:0;font-size:1.7rem;color:var(--brand3)}
+h2::after{content:"";display:block;width:56px;height:5px;border-radius:5px;background:linear-gradient(90deg,#2f8f5b,#a5d6a7);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,input,textarea{font:inherit;padding:10px 12px;border:2px solid #6f8d7a;border-radius:10px;width:100%;background:#fff}
+button.primary{font:inherit;font-weight:700;background:linear-gradient(135deg,#1b5e3b,#2f8f5b);color:#fff;border:0;border-radius:999px;padding:12px 26px;min-height:48px;cursor:pointer;margin-top:14px;box-shadow:0 3px 8px rgba(27,94,59,.3);transition:transform .15s,box-shadow .15s}
+button.primary:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(27,94,59,.35)}
+button.secondary{font:inherit;font-weight:600;background:#fff;color:var(--brand);border:2px solid var(--brand);border-radius:999px;padding:10px 20px;min-height:46px;cursor:pointer;transition:transform .15s,background .15s}
+button.secondary:hover{background:var(--soft);transform:translateY(-2px)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tag{display:inline-block;background:#e1f0e4;border-radius:20px;padding:2px 10px;font-size:.85rem;margin:2px 4px 2px 0}
+.note{font-size:.9rem;color:var(--muted)}
+.sample{background:#fff3c4;border:1px solid #d9b82b;border-radius:8px;padding:8px 12px;font-size:.9rem;margin-bottom:14px}
+.mapwrap{display:grid;gap:14px;grid-template-columns:minmax(0,3.2fr) minmax(240px,1fr)}
+@media(max-width:760px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
+svg.map{width:100%;height:auto;background:linear-gradient(160deg,#e4f2e5,#d3e9d7);border:2px solid var(--line);border-radius:16px}
+.pin{cursor:pointer}
+.layers label{display:flex;gap:8px;align-items:center;font-weight:500;margin:6px 0}
+.layers input{width:auto}
+.post{border-left:4px solid var(--brand2);padding-left:12px;margin:10px 0}
+.chatlog{height:280px;overflow:auto;background:#f6fbf6;border:2px solid var(--line);border-radius:14px;padding:12px}
+.msg{margin:8px 0;padding:9px 14px;border-radius:16px;max-width:85%;width:fit-content}
+.me{background:#cfe8d5;margin-left:auto}.bot{background:#fff;border:1px solid var(--line)}
+[hidden]{display:none!important}
+.mapscroll{overflow-x:auto;border-radius:12px}
+svg.map{min-width:780px}
+@media(max-width:760px){svg.map{min-width:1150px}}
+.pin:focus{outline:none}
+.pin:focus-visible .shape,.pin:focus .shape{stroke:#000;stroke-width:.9}
+.pin:focus-visible{outline:3px solid #000;outline-offset:1px}
+.county{fill:#f7fbf5;stroke:#6fa683;stroke-width:.35}
+.clabel{font-size:3px;fill:#2d5a3d;font-weight:700;letter-spacing:.1px}
+.plabel{font-size:3px;fill:#1d1a16;paint-order:stroke;stroke:#fff;stroke-width:.6px}
+.listbtn{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;min-height:48px;cursor:pointer}
+.listbtn:focus-visible{outline:3px solid #000}
+.tag.ok{background:#dff3e4;color:#14532d}.tag.bad{background:#fdecea;color:#7f1d1d}
+.agent{background:#e3ecfb;border:1px solid #b9cbee}
+.vol{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.warn{background:#fdecea;border:1px solid #c0392b;border-radius:8px;padding:8px 12px;font-size:.95rem}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main > section:not([hidden]){animation:rise .35s ease}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:center;background:linear-gradient(135deg,#ffffff 0%,#e9f6ec 100%);border:1px solid var(--line);border-radius:22px;padding:26px;margin-bottom:16px;box-shadow:var(--shadow)}
+.hero h2{font-size:2.1rem;margin-bottom:8px}
+.hero .lead{font-size:1.15rem}
+.hero-art{width:100%;height:auto;border-radius:18px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:18px}.hero h2{font-size:1.7rem}}
+.feats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:14px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.feat:hover{transform:translateY(-4px);box-shadow:0 8px 18px rgba(20,60,35,.16)}
+.feat .ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#d3ecd9,#b7e0c1);font-size:1.6rem;margin-bottom:8px}
+.feat h3{margin:.2rem 0}.feat p{margin:.2rem 0 .6rem;font-size:.98rem;color:var(--muted)}
+#plist .card{border-left:7px solid var(--brand2);transition:transform .2s,box-shadow .2s}
+#plist .card:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(20,60,35,.16)}
+.post{background:#fff;border:1px solid var(--line);border-left:6px solid var(--brand2);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+.listbtn{border-radius:14px}.listbtn:hover{background:var(--soft)}
+footer{max-width:1240px;margin:10px auto 0;padding:22px 20px 30px;text-align:center;color:var(--muted);font-size:.92rem}
+footer b{color:var(--brand3)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #000;outline-offset:2px}
+</style>
+</head>
+<body>
+<div style="background:#0a1530;color:#fff;font:14px/1.4 system-ui,Arial,sans-serif;padding:10px 20px;text-align:center"><a href="../" style="color:#ffc72c;font-weight:700">&larr; Back to kahlilb7.github.io</a> &nbsp;|&nbsp; A class group prototype. All providers, wait times and people shown are sample data.</div>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#fff" fill-opacity=".16"/><path d="M9 32 28 14l19 18" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 30v14h28V30" fill="#fff" fill-opacity=".92"/><rect x="24" y="35" width="8" height="9" rx="1.5" fill="#2f8f5b"/><circle cx="46" cy="40" r="5.5" fill="#a5d6a7"/><rect x="45" y="42" width="2" height="6" fill="#e8f5e9"/><circle cx="9" cy="42" r="4.5" fill="#81c784"/></svg>
+    <div><h1>The Village</h1><p>Healthcare and community resources, close to home.</p></div>
+  </div>
+  <svg class="hills" viewBox="0 0 800 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C120 6 240 6 360 24 S620 44 800 14 V46 H0Z" fill="#fff" fill-opacity=".1"/><path d="M0 40 C160 18 300 24 440 36 S700 42 800 28 V46 H0Z" fill="#fff" fill-opacity=".14"/></svg>
+</header>
+<nav id="nav" aria-label="Main">
+  <button data-go="home"><span aria-hidden="true">🏠</span>Home</button>
+  <button data-go="profile"><span aria-hidden="true">👤</span>My Profile</button>
+  <button data-go="providers"><span aria-hidden="true">🔍</span>Find Providers</button>
+  <button data-go="map"><span aria-hidden="true">🗺️</span>Resource Map</button>
+  <button data-go="community"><span aria-hidden="true">🤝</span>Community</button>
+  <button data-go="chat"><span aria-hidden="true">💬</span>Help Chat</button>
+</nav>
+<main>
+<div class="sample">Prototype only. All providers, wait times and people shown are sample data.</div>
+
+<section id="home">
+  <div class="hero">
+    <div>
+      <h2>Welcome to The Village</h2>
+      <p class="lead"><b>What The Village is for:</b> The Village helps people in rural areas with limited access to healthcare connect to local providers, reliable transportation, and other essential community services.</p>
+      <p>It is a virtual resource. Make a personal profile, then search for healthcare providers that fit your needs and preferences. Use the interactive map to find available providers and other resources like rides, food banks, clinics and shelters.</p>
+      <p><b>Start here:</b></p>
+      <button class="primary" data-go="profile">1. Create my profile</button>
+      <button class="secondary" data-go="providers">2. Find providers</button>
+      <button class="secondary" data-go="map">3. Open the map</button>
+    </div>
+    <svg class="hero-art" viewBox="0 0 360 260" role="img" aria-label="Illustration of homes, trees and hills in a small community">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f0e0"/><stop offset="1" stop-color="#f4fbf3"/></linearGradient></defs>
+      <rect width="360" height="260" rx="20" fill="url(#sky)"/>
+      <circle cx="285" cy="62" r="30" fill="#ffe082"/><circle cx="285" cy="62" r="42" fill="#ffe082" fill-opacity=".3"/>
+      <path d="M0 170 C70 120 140 130 210 160 S320 150 360 130 V260 H0Z" fill="#a5d6a7"/>
+      <path d="M0 205 C80 170 170 185 250 200 S330 190 360 180 V260 H0Z" fill="#66bb6a"/>
+      <path d="M150 260 C165 232 185 214 205 198" stroke="#f1f8e9" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <g><polygon points="48,150 82,120 116,150" fill="#2f8f5b"/><rect x="54" y="150" width="56" height="42" fill="#fff"/><rect x="73" y="164" width="18" height="28" rx="2" fill="#1b5e3b"/><rect x="58" y="156" width="10" height="10" fill="#c8e6c9"/></g>
+      <g><polygon points="214,138 252,104 290,138" fill="#1b5e3b"/><rect x="222" y="138" width="60" height="48" fill="#fff"/><rect x="244" y="154" width="18" height="32" rx="2" fill="#2f8f5b"/><rect x="228" y="146" width="11" height="11" fill="#c8e6c9"/><rect x="266" y="146" width="11" height="11" fill="#c8e6c9"/></g>
+      <g><rect x="136" y="166" width="7" height="26" fill="#6d4c41"/><circle cx="139" cy="156" r="20" fill="#2e7d32"/><circle cx="128" cy="166" r="12" fill="#43a047"/></g>
+      <g><rect x="312" y="176" width="6" height="22" fill="#6d4c41"/><circle cx="315" cy="168" r="16" fill="#388e3c"/></g>
+      <g fill="#fff" fill-opacity=".9"><ellipse cx="70" cy="48" rx="26" ry="9"/><ellipse cx="92" cy="40" rx="18" ry="8"/><ellipse cx="190" cy="76" rx="22" ry="7"/></g>
+      <g fill="#2f8f5b"><rect x="170" y="206" width="5" height="12" rx="2"/><circle cx="172.5" cy="203" r="5"/><rect x="190" y="214" width="5" height="12" rx="2"/><circle cx="192.5" cy="211" r="5"/></g>
+    </svg>
+  </div>
+  <div class="feats">
+    <div class="feat"><div class="ic" aria-hidden="true">🩺</div><h3>Personal profile and provider search</h3><p>Check insurance, provider gender and race, and appointment availability.</p><button class="secondary" data-go="providers">Find providers</button></div>
+    <div class="feat"><div class="ic" aria-hidden="true">🗺️</div><h3>Resource map</h3><p>See providers, wait times, transportation, food banks, shelters, clinics, Black-owned businesses and internships.</p><button class="secondary" data-go="map">Open the map</button></div>
+    <div class="feat"><div class="ic" aria-hidden="true">🤝</div><h3>Community forum</h3><p>Share useful information, offer rides to appointments, or sign up to be a mentor.</p><button class="secondary" data-go="community">Join in</button></div>
+    <div class="feat"><div class="ic" aria-hidden="true">💬</div><h3>Help chat</h3><p>Ask an AI assistant or talk to a customer service agent.</p><button class="secondary" data-go="chat">Get help</button></div>
+  </div>
+</section>
+
+<section id="profile" hidden>
+  <h2>My Profile</h2>
+  <form class="card" id="pform">
+    <label for="p-name">First name (optional)</label>
+    <input id="p-name" autocomplete="given-name">
+    <label for="p-county">My county (so we can show what is close to me)</label>
+    <select id="p-county"><option>Durham</option><option>Guilford</option><option>Wake</option><option>Halifax</option><option>Warren</option><option>Robeson</option></select>
+    <label for="p-care">Type of care I need</label>
+    <select id="p-care"><option value="">Any</option><option value="Primary care">Primary care (your regular doctor)</option><option value="Mental health">Mental health (counseling and therapy)</option><option value="Dental">Dental (teeth and gums)</option><option value="Women's health">Women's health</option><option value="Children's health">Children's health</option><option value="Chronic care">Chronic care (ongoing conditions like diabetes)</option></select>
+    <label for="p-ins">My insurance</label>
+    <select id="p-ins"><option value="">Any / not sure</option><option>Medicaid</option><option>Medicare</option><option>Private insurance</option><option>No insurance</option></select>
+    <label for="p-gender">Provider gender I prefer</label>
+    <select id="p-gender"><option value="">No preference</option><option>Female</option><option>Male</option><option>Nonbinary</option></select>
+    <label for="p-race">Provider race I prefer</label>
+    <select id="p-race"><option value="">No preference</option><option>Black</option><option>White</option><option>Latino/a</option><option>Asian</option></select>
+    <label for="p-avail">Appointment availability I need</label>
+    <select id="p-avail"><option value="">Any time</option><option>This week</option><option>Evenings</option><option>Weekends</option><option>Telehealth</option></select>
+    <button class="primary" type="submit">Save profile</button>
+    <p id="psaved" class="note" role="status"></p>
+    <p class="note">Your profile is saved only on this device. It is not shared.</p>
+  </form>
+</section>
+
+<section id="providers" hidden>
+  <h2>Find Providers</h2>
+  <div class="card">
+    <label for="psearch">Search by provider name, type of care, or city</label>
+    <input id="psearch" type="search" placeholder="Examples: dental, Durham, Dr. Brooks">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="pfilter" style="width:auto"> Use my profile to filter (care type, insurance, gender, race, availability)</label>
+  </div>
+  <p id="pfilterinfo" class="note" role="status"></p>
+  <div id="plist" class="grid"></div>
+</section>
+
+<section id="map" hidden>
+  <h2>Resource Map</h2>
+  <div class="mapwrap">
+    <div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="useprofile" style="width:auto"> Use my profile (fade providers that do not match)</label>
+      <p id="mapnote" class="note"></p>
+      <p class="note">Typical wait times are shown next to providers and clinics, and in each pin's details.</p>
+      <div class="mapscroll" tabindex="0" aria-label="Scrollable map"><svg class="map" id="svgmap" viewBox="0 0 185 112" aria-label="Sample map of North Carolina resources. Each pin is also listed below the map."></svg></div>
+      <h3>Same resources as a list</h3>
+      <div id="maplist"></div>
+    </div>
+    <div>
+      <div class="card layers" id="layers"><b>Show on map</b></div>
+      <div class="card" id="detail"><b>Details</b><p class="note">Select a pin to see details.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="community" hidden>
+  <h2>Community Forum</h2>
+  <div class="card">
+    <label for="f-topic">Topic</label>
+    <select id="f-topic"><option>Provider tip</option><option>Transportation</option><option>Food and shelter</option><option>Other</option></select>
+    <label for="f-title">Share something helpful</label>
+    <textarea id="f-title" rows="3"></textarea>
+    <button class="primary" id="f-post">Post</button>
+  </div>
+  <div id="posts"></div>
+  <div class="card">
+    <h3>Volunteer sign-up</h3>
+    <label for="v-role">I want to</label>
+    <select id="v-role"><option>Drive patients to and from appointments</option><option>Become a mentor</option><option>Help at a food bank</option></select>
+    <label for="v-county">County I can help in</label>
+    <select id="v-county"><option>Durham</option><option>Guilford</option><option>Wake</option><option>Halifax</option><option>Warren</option><option>Robeson</option></select>
+    <label for="v-name">My name</label>
+    <input id="v-name">
+    <button class="primary" id="v-go">Sign me up</button>
+    <p id="v-msg" class="note" role="status"></p>
+    <h4>Volunteers signed up</h4>
+    <div id="vlist"></div>
+  </div>
+</section>
+
+<section id="chat" hidden>
+  <h2>Help Chat</h2>
+  <div class="card">
+    <p class="note" id="chatmode">You are chatting with the AI assistant.</p>
+    <div class="chatlog" id="chatlog" aria-live="polite"></div>
+    <label for="c-in">Type your question</label>
+    <input id="c-in">
+    <button class="primary" id="c-go">Send</button>
+    <button class="secondary" id="c-agent">Talk to a person</button>
+  </div>
+</section>
+</main>
+<footer><b>The Village</b> &middot; Class prototype. All providers, wait times and people are sample data.</footer>
+
+<script>
+const COUNTY={Durham:{r:[52,26,16,18]},Guilford:{r:[28,12,22,28]},Wake:{r:[68,30,22,22]},Halifax:{r:[76,6,20,22]},Warren:{r:[58,8,18,18]},Robeson:{r:[34,50,32,18]}};
+for(const k in COUNTY){const r=COUNTY[k].r;COUNTY[k].x=r[0]+r[2]/2;COUNTY[k].y=r[1]+r[3]/2}
+const PROVIDERS=[
+ {id:1,name:"Dr. Alicia Brooks (sample)",type:"Primary care",city:"Durham",county:"Durham",gender:"Female",race:"Black",ins:["Medicaid","Medicare","Private insurance"],avail:["This week","Evenings"],wait:"25 min",x:62,y:30},
+ {id:2,name:"Piedmont Family Therapy (sample)",type:"Mental health",city:"Greensboro",county:"Guilford",gender:"Male",race:"Black",ins:["Medicaid","Private insurance"],avail:["Telehealth","Weekends"],wait:"15 min",x:40,y:26},
+ {id:3,name:"Smile Bright Dental (sample)",type:"Dental",city:"Raleigh",county:"Wake",gender:"Female",race:"Asian",ins:["Private insurance","Medicaid"],avail:["This week"],wait:"40 min",x:72,y:40},
+ {id:4,name:"Roanoke Valley Health Clinic (sample)",type:"Primary care",city:"Halifax",county:"Halifax",gender:"Male",race:"Black",ins:["Medicaid","Medicare","No insurance"],avail:["This week","Weekends"],wait:"55 min",x:82,y:14},
+ {id:5,name:"Warren Women's Care (sample)",type:"Women's health",city:"Warrenton",county:"Warren",gender:"Female",race:"Black",ins:["Medicaid","Private insurance"],avail:["Evenings"],wait:"30 min",x:66,y:17},
+ {id:6,name:"Robeson Children's Clinic (sample)",type:"Children's health",city:"Lumberton",county:"Robeson",gender:"Female",race:"Latino/a",ins:["Medicaid","No insurance"],avail:["This week","Evenings"],wait:"45 min",x:50,y:60},
+ {id:7,name:"Triangle Chronic Care (sample)",type:"Chronic care",city:"Durham",county:"Durham",gender:"Male",race:"White",ins:["Medicare","Private insurance"],avail:["Telehealth"],wait:"20 min",x:58,y:38},
+ {id:8,name:"Mind & Wellness Collective (sample)",type:"Mental health",city:"Durham",county:"Durham",gender:"Nonbinary",race:"Black",ins:["Private insurance","No insurance"],avail:["Telehealth","Evenings"],wait:"10 min",x:65,y:34}
+];
+const OTHERS=[
+ {name:"County Ride Share (sample)",cat:"Transportation",x:62,y:14,info:"Free rides to appointments. Call 2 days ahead."},
+ {name:"Halifax Rural Transit (sample)",cat:"Transportation",x:88,y:22,info:"Weekday medical rides."},
+ {name:"Harvest Food Bank (sample)",cat:"Food banks",x:45,y:35,info:"Open Tue and Thu, 10am to 2pm."},
+ {name:"Neighbors Pantry (sample)",cat:"Food banks",x:60,y:58,info:"Open Saturdays."},
+ {name:"Safe Harbor Shelter (sample)",cat:"Shelters",x:52,y:44,info:"Open nightly. Call ahead."},
+ {name:"Community Health Clinic (sample)",cat:"Clinics",x:76,y:33,info:"Walk-ins welcome. Sliding-scale fees.",wait:"35 min"},
+ {name:"Rural Walk-in Clinic (sample)",cat:"Clinics",x:40,y:54,info:"Walk-ins welcome.",wait:"60 min"},
+ {name:"Freedom Books & Cafe (sample)",cat:"Black-owned businesses",x:56,y:30,info:"Black-owned cafe and bookstore."},
+ {name:"Unity Barbershop (sample)",cat:"Black-owned businesses",x:34,y:20,info:"Black-owned barbershop."},
+ {name:"Health Careers Internship (sample)",cat:"Internships",x:82,y:44,info:"Summer internship for students."}
+];
+const COLORS={"Providers":"#14532d","Transportation":"#1565c0","Food banks":"#b45309","Shelters":"#6a1b9a","Clinics":"#c62828","Black-owned businesses":"#7c5e00","Internships":"#ad1457"};
+const SYM={"Providers":"●","Transportation":"■","Food banks":"▲","Shelters":"◆","Clinics":"✚","Black-owned businesses":"⬢","Internships":"▼"};
+const state={profile:{},layers:Object.fromEntries(Object.keys(COLORS).map(k=>[k,true]))};
+try{const s=localStorage.getItem("uhc");if(s)state.profile=JSON.parse(s)}catch(e){}
+function v(id){return document.getElementById(id).value}
+const F={name:"p-name",county:"p-county",care:"p-care",ins:"p-ins",gender:"p-gender",race:"p-race",avail:"p-avail"};
+for(const k in F){if(state.profile[k]!==undefined)document.getElementById(F[k]).value=state.profile[k]}
+
+function go(id){
+  document.querySelectorAll("main > section").forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll("#nav button").forEach(b=>b.removeAttribute("aria-current"));
+  const nb=document.querySelector('#nav button[data-go="'+id+'"]');if(nb)nb.setAttribute("aria-current","page");
+  if(id==="providers")renderProviders();
+  if(id==="map")renderMap();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+document.getElementById("pform").addEventListener("submit",e=>{
+  e.preventDefault();
+  state.profile={};for(const k in F)state.profile[k]=v(F[k]);
+  try{localStorage.setItem("uhc",JSON.stringify(state.profile))}catch(e){}
+  document.getElementById("psaved").textContent="Profile saved on this device. Go to Find Providers to see matches near "+state.profile.county+" County.";
+});
+
+function miles(x,y){const c=COUNTY[state.profile.county];if(!c)return null;return Math.max(1,Math.round(Math.hypot(x-c.x,y-c.y)*3))}
+function misses(p){const f=state.profile,m=[];
+  if(f.care&&p.type!==f.care)m.push("care type");
+  if(f.ins&&!p.ins.includes(f.ins))m.push("insurance");
+  if(f.gender&&p.gender!==f.gender)m.push("gender");
+  if(f.race&&p.race!==f.race)m.push("race");
+  if(f.avail&&!p.avail.includes(f.avail))m.push("availability");
+  return m}
+function badges(x){const f=state.profile,o=[];
+  const t=(ok,yes,no)=>o.push('<span class="tag '+(ok?'ok':'bad')+'">'+(ok?'\u2713 ':'\u2717 ')+(ok?yes:no)+'</span>');
+  if(f.ins)t(x.ins.includes(f.ins),"Accepts "+f.ins,"Does not list "+f.ins);
+  if(f.gender)t(x.gender===f.gender,"Provider is "+f.gender.toLowerCase(),"Provider is not "+f.gender.toLowerCase());
+  if(f.race)t(x.race===f.race,"Provider is "+f.race,"Provider is not "+f.race);
+  if(f.avail)t(x.avail.includes(f.avail),"Available: "+f.avail,"Not available: "+f.avail);
+  return o.join("")}
+function card(x,m){const d=miles(x.x,x.y),b=badges(x);
+  return `<div class="card"><h3>${x.name}</h3><span class="tag">${x.type}</span><span class="tag">${x.city}</span>${d!==null?`<span class="tag">about ${d} miles away</span>`:""}<p>Insurance accepted: ${x.ins.join(", ")}<br>Appointment availability: ${x.avail.join(", ")}<br>Provider: ${x.gender}, ${x.race}<br>Typical wait: ${x.wait}</p>${b?`<p>${b}</p>`:""}${m&&m.length?`<p class="warn">Does not match your: ${m.join(", ")}</p>`:""}</div>`}
+function renderProviders(){
+  const has=Object.keys(state.profile).length>0,pf=document.getElementById("pfilter"),ps=document.getElementById("psearch");
+  if(!pf.dataset.init){pf.dataset.init=1;pf.checked=has;pf.addEventListener("change",renderProviders);ps.addEventListener("input",renderProviders)}
+  pf.disabled=!has;
+  const useP=has&&pf.checked,q=ps.value.trim().toLowerCase();
+  const pool=PROVIDERS.filter(p=>!q||[p.name,p.type,p.city,p.county].join(" ").toLowerCase().includes(q));
+  const all=pool.map(p=>({p,m:useP?misses(p):[],d:has?miles(p.x,p.y):0})).sort((a,b)=>a.d-b.d);
+  const exact=all.filter(o=>o.m.length===0);
+  const info=document.getElementById("pfilterinfo"),box=document.getElementById("plist");
+  if(!pool.length){info.textContent="No providers match your search. Try a different word, like a city or a type of care.";box.innerHTML="";return}
+  const lead=has?"":" Create a profile to see the closest matches and confirm insurance and availability.";
+  if(!useP){info.textContent="Showing "+all.length+" provider(s)"+(q?' for "'+ps.value.trim()+'"':"")+"."+lead;box.innerHTML=all.map(o=>card(o.p)).join("");return}
+  if(exact.length){info.textContent="Showing "+exact.length+" provider(s) that match your profile"+(q?' and "'+ps.value.trim()+'"':"")+", closest first.";box.innerHTML=exact.map(o=>card(o.p)).join("")}
+  else{const near=all.sort((a,b)=>a.m.length-b.m.length||a.d-b.d).slice(0,3);
+    info.textContent="No provider matches everything in your profile. Here are the closest options and what each one does not match. You can also change your profile or turn off the profile filter.";
+    box.innerHTML=near.map(o=>card(o.p,o.m)).join("")}
+}
+
+function shape(cat,x,y){const r=2.6,c=COLORS[cat],a='class="shape" fill="'+c+'" stroke="#fff" stroke-width=".5"';
+  switch(cat){
+    case"Providers":return`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+    case"Transportation":return`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${a}/>`;
+    case"Food banks":return`<polygon points="${x},${y-r-.4} ${x+r+.4},${y+r} ${x-r-.4},${y+r}" ${a}/>`;
+    case"Shelters":return`<polygon points="${x},${y-r-.8} ${x+r+.8},${y} ${x},${y+r+.8} ${x-r-.8},${y}" ${a}/>`;
+    case"Clinics":return`<path d="M${x-1} ${y-r}h2v${r-1}h${r-1}v2h-${r-1}v${r-1}h-2v-${r-1}h-${r-1}v-2h${r-1}z" ${a}/>`;
+    case"Black-owned businesses":return`<polygon points="${x-r},${y} ${x-r/2},${y-r} ${x+r/2},${y-r} ${x+r},${y} ${x+r/2},${y+r} ${x-r/2},${y+r}" ${a}/>`;
+    default:return`<polygon points="${x-r-.4},${y-r} ${x+r+.4},${y-r} ${x},${y+r+.4}" ${a}/>`}}
+function items(){return[...PROVIDERS.map(p=>({name:p.name,cat:"Providers",x:p.x,y:p.y,wait:p.wait,info:p.type+" in "+p.city+". Insurance: "+p.ins.join(", ")+".",match:misses(p).length===0})),...OTHERS.map(o=>({...o,match:true}))]}
+function short(n){return n.replace(" (sample)","").replace("Dr. ","Dr ")}
+function showDetail(i){const d=miles(i.x,i.y);
+  document.getElementById("detail").innerHTML=`<b>${short(i.name)}</b><p><span class="tag">${SYM[i.cat]} ${i.cat}</span>${d!==null?`<span class="tag">about ${d} miles from you</span>`:""}</p><p>${i.info}</p>${i.wait?"<p>Typical wait: <b>"+i.wait+"</b></p>":""}`}
+function renderMap(){
+  const L=document.getElementById("layers");
+  L.innerHTML="<b>Show on map</b>"+Object.keys(COLORS).map(k=>`<label><input type="checkbox" data-l="${k}" ${state.layers[k]?"checked":""}> <span style="color:${COLORS[k]}" aria-hidden="true">${SYM[k]}</span> ${k}</label>`).join("");
+  L.querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{state.layers[i.dataset.l]=i.checked;drawPins()}));
+  const up=document.getElementById("useprofile");
+  if(!up.dataset.init){up.dataset.init=1;up.checked=Object.keys(state.profile).length>0;up.addEventListener("change",drawPins)}
+  drawPins();
+}
+function drawPins(){
+  const K=1.6,R=2.9;
+  const up=document.getElementById("useprofile").checked&&Object.keys(state.profile).length>0;
+  const c=COUNTY[state.profile.county],hasP=Object.keys(state.profile).length>0;
+  document.getElementById("mapnote").textContent=hasP?(up?"Showing your profile. The star marks "+state.profile.county+" County. Faded providers do not match.":"Profile not applied."):"Create a profile to mark your county and fade providers that do not match.";
+  const vis=items().filter(i=>state.layers[i.cat]);
+  const occ=[];const hit=(a,b)=>!(a.x2<b.x1||a.x1>b.x2||a.y2<b.y1||a.y1>b.y2);
+  let h="";
+  for(const k in COUNTY){const r=COUNTY[k].r.map(n=>n*K);h+=`<rect class="county" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="3"/><text class="clabel" x="${r[0]+r[2]/2}" y="${r[1]+r[3]-2}" text-anchor="middle">${k.toUpperCase()}</text>`;occ.push({x1:r[0]+r[2]/2-k.length*1.1,x2:r[0]+r[2]/2+k.length*1.1,y1:r[1]+r[3]-5.5,y2:r[1]+r[3]})}
+  let star="";const pos=vis.map(i=>({x:i.x*K,y:i.y*K}));
+  if(c&&hasP){const r=COUNTY[state.profile.county].r.map(n=>n*K);
+    const cs=[[r[0]+7,r[1]+8],[r[0]+r[2]-16,r[1]+8],[r[0]+7,r[1]+r[3]-14],[r[0]+r[2]-16,r[1]+r[3]-14]];
+    const score=q=>Math.min(...pos.map(p=>Math.hypot(p.x-q[0]-4,p.y-q[1])));
+    const [sx,sy]=cs.sort((a,b)=>score(b)-score(a))[0];occ.push({x1:sx-5,x2:sx+14,y1:sy-5,y2:sy+5});
+    star=`<g aria-hidden="true"><text x="${sx}" y="${sy}" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#000" stroke="#fff" stroke-width=".6">★</text><text class="plabel" x="${sx+5}" y="${sy+1}" font-weight="700">You</text></g>`}
+  pos.forEach(p=>occ.push({x1:p.x-R-.5,x2:p.x+R+.5,y1:p.y-R-.5,y2:p.y+R+.5}));
+  const labels=vis.map((i,n)=>{const t=(i.wait?short(i.name).slice(0,12)+" \u00b7 "+i.wait:short(i.name).slice(0,17)),w=t.length*1.75,p=pos[n],hh=3.6;
+    const cands=[{x:p.x+R+1.2,y:p.y+1,a:"start",b:{x1:p.x+R+1,x2:p.x+R+1+w,y1:p.y-hh+1,y2:p.y+1.8}},
+      {x:p.x-R-1.2,y:p.y+1,a:"end",b:{x1:p.x-R-1-w,x2:p.x-R-1,y1:p.y-hh+1,y2:p.y+1.8}},
+      {x:p.x,y:p.y+R+4.2,a:"middle",b:{x1:p.x-w/2,x2:p.x+w/2,y1:p.y+R+1,y2:p.y+R+5}},
+      {x:p.x,y:p.y-R-1.8,a:"middle",b:{x1:p.x-w/2,x2:p.x+w/2,y1:p.y-R-5,y2:p.y-R-1}},
+      {x:p.x+R,y:p.y+R+4.2,a:"start",b:{x1:p.x+R,x2:p.x+R+w,y1:p.y+R+1,y2:p.y+R+5}},
+      {x:p.x-R,y:p.y+R+4.2,a:"end",b:{x1:p.x-R-w,x2:p.x-R,y1:p.y+R+1,y2:p.y+R+5}},
+      {x:p.x+R,y:p.y-R-1.8,a:"start",b:{x1:p.x+R,x2:p.x+R+w,y1:p.y-R-5,y2:p.y-R-1}},
+      {x:p.x-R,y:p.y-R-1.8,a:"end",b:{x1:p.x-R-w,x2:p.x-R,y1:p.y-R-5,y2:p.y-R-1}}];
+    const cnt=c=>occ.filter(o=>hit(o,c.b)).length;
+    let pick=cands.find(c=>cnt(c)===0)||cands.slice().sort((a,b)=>cnt(a)-cnt(b))[0];occ.push(pick.b);return{t,pick}});
+  vis.forEach((i,n)=>{const p=pos[n],faded=up&&i.cat==="Providers"&&!i.match,L=labels[n];
+    h+=`<g class="pin" role="button" tabindex="0" data-i="${n}" opacity="${faded?.3:1}" aria-label="${short(i.name)}, ${i.cat}${i.wait?", typical wait "+i.wait:""}${faded?", does not match your profile":""}"><circle cx="${p.x}" cy="${p.y}" r="3.6" fill="transparent"/>${shape(i.cat,p.x,p.y)}<text class="plabel" x="${L.pick.x}" y="${L.pick.y}" text-anchor="${L.pick.a}">${L.t}</text></g>`});
+  const svg=document.getElementById("svgmap");svg.innerHTML=h+star;
+  const open=n=>showDetail(vis[n]);
+  svg.querySelectorAll(".pin").forEach(g=>{g.addEventListener("click",()=>open(g.dataset.i));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(g.dataset.i)}})});
+  const ml=document.getElementById("maplist");
+  ml.innerHTML=vis.map((i,n)=>{const d=miles(i.x,i.y);return`<button class="listbtn" data-n="${n}"><b>${SYM[i.cat]} ${short(i.name)}</b> <span class="note">${i.cat}${d!==null?", about "+d+" miles":""}${i.wait?", wait "+i.wait:""}</span></button>`}).join("");
+  ml.querySelectorAll(".listbtn").forEach(b=>b.addEventListener("click",()=>{open(b.dataset.n);document.getElementById("detail").scrollIntoView({block:"nearest"})}));
+}
+
+const POSTS=[{who:"Denise (sample)",topic:"Provider tip",text:"The Halifax clinic takes walk-ins on Tuesdays."},{who:"Marcus (sample)",topic:"Transportation",text:"I can drive neighbors to Durham on Fridays."}];
+function renderPosts(){document.getElementById("posts").innerHTML=POSTS.map(p=>`<div class="post"><b>${p.who}</b> <span class="tag">${p.topic}</span><br>${p.text}</div>`).join("")}
+renderPosts();
+document.getElementById("f-post").addEventListener("click",()=>{const t=v("f-title").trim();if(!t)return;POSTS.unshift({who:"You",topic:v("f-topic"),text:t});document.getElementById("f-title").value="";renderPosts()});
+const VOLS=[{n:"Marcus (sample)",r:"Drive patients to and from appointments",c:"Durham"},{n:"Tanya (sample)",r:"Become a mentor",c:"Wake"}];
+function renderVols(){document.getElementById("vlist").innerHTML=VOLS.map(x=>`<div class="vol"><span><b>${x.n}</b>: ${x.r}</span><span class="note">${x.c} County</span></div>`).join("")}
+renderVols();
+document.getElementById("v-go").addEventListener("click",()=>{const n=v("v-name").trim(),m=document.getElementById("v-msg");
+  if(!n){m.textContent="Please enter your name.";return}
+  VOLS.unshift({n:n,r:v("v-role"),c:v("v-county")});renderVols();
+  m.textContent="Thank you, "+n+"! You are signed up to: "+v("v-role").toLowerCase()+" in "+v("v-county")+" County.";document.getElementById("v-name").value=""});
+
+function chat(t,cls){const d=document.createElement("div");d.className="msg "+cls;const w={me:"You",bot:"Assistant (AI)",agent:"Agent Sam"}[cls];
+  const b=document.createElement("b");b.textContent=w+": ";d.append(b,document.createTextNode(t));const l=document.getElementById("chatlog");l.appendChild(d);l.scrollTop=l.scrollHeight}
+const E=" If this is an emergency, call 911.";
+let agent=false;
+function answer(q){const s=q.toLowerCase();
+  if(/emergency|chest pain|bleeding|suicid|overdose|can't breathe/.test(s))return"Please call 911 now. If you are thinking about hurting yourself, call or text 988.";
+  if(/wait/.test(s)){const best=PROVIDERS.slice().sort((a,b)=>parseInt(a.wait)-parseInt(b.wait))[0];return"Typical waits are on each provider card and next to providers and clinics on the map. In this sample, the shortest wait is "+short(best.name)+" at "+best.wait+"."+E}
+  if(/insur|medicaid|medicare|cost|afford|free/.test(s))return"Set your insurance in My Profile and Find Providers will show a check mark when a provider accepts it. Several sample providers accept Medicaid, Medicare, or no insurance."+E;
+  if(/ride|transport|drive|bus/.test(s))return"Open the Resource Map and keep Transportation checked to see ride services. You can also ask neighbors in Community, or sign up there to drive patients."+E;
+  if(/food|hungry|pantry/.test(s))return"On the Resource Map, keep Food banks checked to see pantries near you."+E;
+  if(/shelter|housing|homeless/.test(s))return"Keep Shelters checked on the Resource Map to see shelters."+E;
+  if(/mentor|volunteer|forum|community/.test(s))return"Go to Community. You can share information in the forum, sign up to drive patients to appointments, or sign up to be a mentor."+E;
+  if(/profile|account|save/.test(s))return"Use My Profile to save your county, insurance and preferences. It is saved only on this device."+E;
+  if(/doctor|provider|dentist|therap|clinic|search|find/.test(s))return"Go to Find Providers. Type a name, type of care or city in the search box, or turn on Use my profile to filter by your needs."+E;
+  if(/not working|error|broken|bug|stuck|log ?in|password|trouble|technical|tech support|how do i|how to/.test(s))return"Sorry you are having trouble. Try refreshing the page and checking your internet connection. Your profile is saved on this device, so it should still be there. If it still does not work, choose Talk to a person to reach customer service."+E;
+  return"I can help with providers, wait times, insurance, rides, food and shelter, or how to use this site. You can also choose Talk to a person."+E}
+function agentReply(q){return"Thanks for telling me that. I'm looking into it now and will help you find the right resource. (sample reply)"+E}
+function connectAgent(){if(agent)return;chat("Connecting you to a customer service agent...","bot");
+  document.getElementById("chatmode").textContent="Connecting to a customer service agent...";
+  setTimeout(()=>{agent=true;document.getElementById("chatmode").textContent="You are chatting with customer service agent Sam (sample).";document.getElementById("c-agent").textContent="Back to AI assistant";chat("Hi, I'm Sam from The Village customer service (sample person). How can I help you today?","agent")},1200)}
+function backToAI(){agent=false;document.getElementById("chatmode").textContent="You are chatting with the AI assistant.";document.getElementById("c-agent").textContent="Talk to a person";chat("You are back with the AI assistant. What do you need?","bot")}
+function ask(){const q=v("c-in").trim();if(!q)return;chat(q,"me");document.getElementById("c-in").value="";
+  if(!agent&&/\b(person|human|agent|customer service|representative)\b/i.test(q)&&!/emergency/i.test(q)){setTimeout(connectAgent,300);return}
+  setTimeout(()=>chat(agent?agentReply(q):answer(q),agent?"agent":"bot"),400)}
+document.getElementById("c-go").addEventListener("click",ask);
+document.getElementById("c-in").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
+document.getElementById("c-agent").addEventListener("click",()=>agent?backToAI():connectAgent());
+chat("Hi! I'm The Village assistant (an AI helper, sample). I can help you use this site or find resources. What do you need?","bot");
+go("home");
+</script>
+</body>
+</html>
