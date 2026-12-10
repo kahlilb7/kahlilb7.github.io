@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Requirements to an AI Prompt | Kahlil Batieste, ENGL 331 Portfolio</title>
+<meta name="description" content="My revised AI prompt for building The Village, with an explanation of what I changed and why.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="rail" aria-label="Portfolio pages">
+  <a class="who" href="index.html">Kahlil Batieste</a>
+  <div class="sub">ENGL 331 digital portfolio, Fall 2026</div>
+  <nav><ol><li><a href="index.html"><span class="n">1</span>Home</a></li><li><a href="about.html"><span class="n">2</span>About Me</a></li><li><a href="health-literacy-app.html"><span class="n">3</span>Health Literacy App</a></li><li><a href="health-disparities.html"><span class="n">4</span>Health Disparities</a></li><li><a href="requirements.html"><span class="n">5</span>Requirements</a></li><li><a href="ai-prompt.html" aria-current="page"><span class="n">6</span>AI Prompt</a></li><li><a href="product.html"><span class="n">7</span>The Product</a></li><li><a href="reflection.html"><span class="n">8</span>Reflection</a></li><li><a href="selected-project.html"><span class="n">9</span>Selected Project</a></li><li><a href="references.html"><span class="n">10</span>References</a></li></ol></nav>
+  <div class="foot">North Carolina A&amp;T State University<br><a href="https://kahlilb7.github.io/">My main site</a></div>
+</aside>
+<main id="main">
+
+<p class="num">Page 6</p>
+<h1>From Requirements to an AI Prompt</h1>
+<p class="lede">This is my revised version of our group's prompt for building The Village.</p>
+
+<h2>My revised prompt</h2>
+<div class="pr">
+<h3>Role</h3>
+<p>You are an experienced front-end web developer who builds simple, accessible health apps for people who are not tech-savvy.</p>
+
+<h3>Project and Problem</h3>
+<p>Build a prototype called The Village. Many people in rural and underserved North Carolina communities, especially Black community members, struggle to find healthcare providers they can reach, afford, and trust.</p>
+
+<h3>Audience</h3>
+<p>Community members looking for care, including people with limited internet experience and people using a phone.</p>
+
+<h3>User Goal</h3>
+<p>Find a provider that fits my needs and feel supported while doing it.</p>
+
+<h3>Features</h3>
+<ol>
+  <li><strong>Profile (must have):</strong> county, care type, insurance, provider gender, provider race, availability. Saved on the device only.</li>
+  <li><strong>Find Providers (must have):</strong> matches providers to the profile and shows a clear check or X for each match. More filters than before: the profile fields plus distance and in person or telehealth. Results update as filters change.</li>
+  <li><strong>Resource Map (must have):</strong> a 2D map with detailed, labeled pins that updates in real time when filters change. It also shows each provider's current availability.</li>
+  <li><strong>Location services (must have):</strong> on phones and the web, ask the user's permission first, then use their location to show the nearest providers and resources in the results and on the map.</li>
+  <li><strong>Community forum with volunteer sign-up (should have).</strong></li>
+  <li><strong>Help chat with an AI assistant and a human handoff, plus a 911 reminder (could have).</strong></li>
+</ol>
+
+<h3>User Experience</h3>
+<p>Home screen first, then profile, search, and map. Use plain-language care type names. Keep every task to a few taps.</p>
+
+<h3>Accessibility and Design</h3>
+<p>A friendly, simple look. Large text, high contrast, labeled buttons, keyboard-friendly, and pins that do not rely on color alone.</p>
+
+<h3>Technical Output</h3>
+<p>One self-contained HTML file with CSS and JavaScript, no outside accounts, using clearly labeled sample data. It must work on phones and laptops.</p>
+
+<h3>Success Criteria</h3>
+<p>A user can save a profile, see matching providers with check or X marks, change a filter and watch the map update, allow location and see the nearest help, and reach the help chat in two taps.</p>
+
+<h3>Before Building</h3>
+<p>Repeat the requirements back to me in your own words and ask any questions before you write code.</p>
+</div>
+
+<h2>What I revised and why</h2>
+<p>We wrote this prompt three times. The first prompt (November 9) described a general community-support app with a Find Help section, a request form, and a results screen. The second prompt narrowed it to healthcare access and listed six features. Mine is the third. Each version responded to something we had learned, so I think of a prompt as something you test and fix, not something you write once.</p>
+
+<h3>Four parts the second prompt left out</h3>
+<ul>
+  <li><strong>A role.</strong> The earlier prompts never said who the AI should be. Asking for a developer who builds for people who aren't tech-savvy points every design choice, like label size and wording, at our actual users.</li>
+  <li><strong>A technical output.</strong> The earlier prompts said what the app should do but not what to hand back. I asked for one HTML file that works on phones and laptops, so what comes back is something we can open and test, like the prototype we tested.</li>
+  <li><strong>Success criteria.</strong> I wrote them from what we checked in the prototype: save a profile, see check or X matches, change a filter, watch the map update, reach the chat. Now the AI has a target, and I have a test.</li>
+  <li><strong>A step before building.</strong> I asked it to repeat the requirements and ask questions first. An AI builds what you literally say, so a misunderstanding is cheapest to catch before any code exists.</li>
+</ul>
+
+<h3>Changes that came from testing the prototype</h3>
+<ul>
+  <li><strong>Map.</strong> In the prototype, the map was a simple diagram and some labels overlapped. The new prompt asks for a 2D map with detailed, labeled pins that update in real time and show availability, so a person can read it and trust what it says.</li>
+  <li><strong>Search.</strong> A full profile narrowed our 8 sample providers to one, and the prototype had only a few filters. The new prompt adds distance and in person or telehealth, and asks results to update as the filters change, so people have more ways to find a match.</li>
+  <li><strong>Look.</strong> The prototype was simple and direct, but it wasn't visually pulling. Joel's feedback already pushed the look forward, with lifted buttons, a two-tone background, and a clearer map legend. I wrote a friendly, simple look into the accessibility and design part, with large text, high contrast, and pins that don't rely on color alone, so more people want to use it.</li>
+  <li><strong>Location.</strong> Aniya, one of my teammates, said we needed location services on mobile and the web so people can see their nearest help. A map and a list are only useful if they start from where the person is, so I added it as a feature and as a success criterion.</li>
+</ul>
+<h2>What happened when I ran it</h2>
+<p>I ran prompt v3 in Claude and checked the result against my own success criteria. Before it wrote any code, Claude repeated the requirements back and asked four questions: which counties to use, how "real time" works with sample data, what unit and starting point to use for distance, and what the assistant can do without a backend. That is what the last part of the prompt is for. It built one HTML file with labeled sample data, and I tested it in a browser.</p>
+<table class="t">
+<thead><tr><th>Success criterion</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Save a profile</td><td><strong>Passed.</strong> The profile saved on the device and was still there after reloading the page.</td></tr>
+<tr><td>See matching providers with check or X marks</td><td><strong>Passed.</strong> Every provider card shows a check or an X for each part of the profile.</td></tr>
+<tr><td>Change a filter and watch the map update</td><td><strong>Partly.</strong> The pins do fade and brighten when filters change. When I switched to telehealth only, 7 bright pins became 5. But the filters live on the Find Providers page, so you don't watch the map change while you adjust them.</td></tr>
+<tr><td>Allow location and see the nearest help</td><td><strong>Passed.</strong> After permission was granted, it showed the nearest provider and put a "You are here" marker on the map. When permission was refused, it said so and let me pick a county instead.</td></tr>
+<tr><td>Reach the help chat in two taps</td><td><strong>Passed.</strong> One tap from any screen, with the 911 reminder at the top.</td></tr>
+<tr><td>Real-time availability</td><td><strong>Passed, with a limit.</strong> The wait times changed on their own after about 5 seconds. They are simulated, because this is sample data.</td></tr>
+<tr><td>Detailed, readable map labels</td><td><strong>Not fully.</strong> The map is more detailed than before, with shaped pins, a legend, and "You are here." But six pairs of labels still overlap, which is the same problem our first prototype had.</td></tr>
+</tbody></table>
+<figure><img src="img/v3-map.jpg" alt="Map from the prompt v3 test build showing county outlines, shaped pins with labels, and a legend, with some labels overlapping" width="1200" height="900"><figcaption>The map from the v3 test build. Better detail, but some labels still collide.</figcaption></figure>
+<p>No page errors, and it fit a phone screen without sideways scrolling.</p>
+
+<h3>What I'd change in the next version</h3>
+<ul>
+  <li><strong>Put the filters on the same screen as the map</strong>, so a person can change one and watch the pins respond.</li>
+  <li><strong>Add a rule for labels:</strong> short names, and no label may overlap another. Show the full name when a pin is tapped.</li>
+</ul>
+<p>Running it showed me what the new parts of the prompt do, and it showed two things that still need fixing. That's why I think of a prompt as something you test and revise, not something you write once.</p>
+<p class="mini">The group's prompts and this one are written for Claude (Anthropic, 2026), the AI tool we used.</p>
+
+<div class="pager"><a href="requirements.html">&larr; 5. Requirements</a><a href="product.html">7. The Product &rarr;</a></div>
+<footer class="site">Kahlil Batieste, ENGL 331-001, Fall 2026.</footer>
+</main>
+</div>
+</body>
+</html>
